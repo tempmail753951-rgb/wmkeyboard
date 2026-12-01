@@ -32,6 +32,7 @@ internal class GithubReleaseSource(
 ) : ReleaseFetcher {
 
     override fun fetch(etag: String?): FetchResult {
+                if (!UPDATES_ONLINE) return FetchResult.Failed
         val headers = buildMap {
             put("Accept", "application/vnd.github+json")
             put("X-GitHub-Api-Version", "2022-11-28")
@@ -136,14 +137,16 @@ internal class ReleaseFileCache(private val file: File) : ReleaseCache {
  */
 internal fun fetchReleaseNotes(candidate: UpdateCandidate): String? =
     fetchNotesFrom(candidate.releaseNotesUrl) ?: fetchNotesFrom(candidate.changelogUrl)
-
+private const val UPDATES_ONLINE = false
 private fun fetchNotesFrom(url: String): String? = runCatching {
+        check(UPDATES_ONLINE)
     ToolHttp.get(url, source = NetSource.UPDATES, route = NetLog.pathOf(url), background = false)
         .trim().take(GithubReleases.MAX_NOTES_CHARS)
 }.getOrNull()?.takeIf { it.isNotBlank() }
 
 /** The checksums file a release attaches, for a release whose asset has no digest. */
 internal fun fetchChecksum(candidate: UpdateCandidate): String? = runCatching {
+        check(UPDATES_ONLINE)
     val url = candidate.url.substringBeforeLast('/') + "/" + GithubReleases.CHECKSUMS_ASSET
     ReleaseAssets.sha256From(
         ToolHttp.get(url, source = NetSource.UPDATES, route = NetLog.pathOf(url), background = false),
