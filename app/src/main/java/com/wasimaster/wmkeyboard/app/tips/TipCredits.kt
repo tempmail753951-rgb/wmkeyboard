@@ -65,6 +65,7 @@ internal class TipCredits(context: Context) {
             remove(KEY_INTENT + tier.productId)
             remove(KEY_INTENT_MESSAGE + tier.productId)
         }
+                if (!SEND_TO_AUTHOR) return
         if (name.isBlank()) return
         val queue = read()
         if (queue.any { it.token == purchaseToken }) return
@@ -76,6 +77,7 @@ internal class TipCredits(context: Context) {
      * Returns the names the server has just listed.
      */
     fun flush(): List<String> {
+                if (!SEND_TO_AUTHOR) return emptyList()
         val listed = mutableListOf<String>()
         for (credit in synchronized(this) { read() }) {
             when (send(credit)) {
@@ -147,6 +149,8 @@ internal class TipCredits(context: Context) {
 }
 
 private const val PLAY_TIP_URL = "$DOCS_URL/api/play-tip"
+
+private const val SEND_TO_AUTHOR = false
 private const val PREFS = "tips"
 private const val KEY_NAME = "name"
 private const val KEY_ANONYMOUS = "anonymous"
