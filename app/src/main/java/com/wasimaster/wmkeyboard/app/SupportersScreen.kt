@@ -100,6 +100,8 @@ import kotlin.math.sin
  * too, for the website's list, and are deliberately not parsed.
  */
 private const val SUPPORTERS_URL = "$DOCS_URL/api/supporters"
+
+private const val SUPPORTERS_ONLINE = false
 private const val SUPPORTERS_ASSET = "supporters.json"
 
 internal data class Supporter(val name: String, val member: Boolean, val at: String)
@@ -141,7 +143,8 @@ internal fun SupportersScreen() {
     var justAdded by remember { mutableStateOf<List<Supporter>>(emptyList()) }
     var state by remember { mutableStateOf<RefreshState>(RefreshState.Idle) }
 
-    val check: suspend () -> Unit = {
+        val check: suspend () -> Unit = check@{
+        if (!SUPPORTERS_ONLINE) return@check
         state = RefreshState.Checking
         val fresh = withContext(Dispatchers.IO) {
             runCatching {
